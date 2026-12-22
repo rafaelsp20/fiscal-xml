@@ -3,86 +3,177 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Leitor de documentos fiscais</title>
+    <title>Fiscal XML</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main>
-      <header>
-        <p class="eyebrow">Fiscal XML</p>
-        <h1>Leitor de documentos fiscais</h1>
-        <p>Importe XMLs de CTe e consulte os dados extraídos.</p>
-      </header>
-
-      <section class="panel">
-        <h2>Importar XML</h2>
-        <form id="upload-form">
-          <label>
-            Tipo de documento
-            <select id="document-kind" name="kind">
-              <option value="cte">CTe</option>
-              <option value="danfe" disabled>DANFE (em breve)</option>
-              <option value="nfse" disabled>NFS-e (em breve)</option>
-            </select>
-          </label>
-
-          <label>
-            Arquivo XML
-            <input id="xml-file" name="file" type="file" accept=".xml,text/xml,application/xml" required />
-          </label>
-
-          <button type="submit">Importar CTe</button>
-        </form>
-        <p id="upload-status" role="status"></p>
-      </section>
-
-      <section class="panel">
-        <h2>Google Drive</h2>
-        <p id="drive-status">Verificando autorização...</p>
-        <div class="button-row">
-          <button id="drive-auth" type="button">Autorizar conta Gmail</button>
-          <button id="drive-process" type="button" disabled>Processar pasta</button>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading">
-          <h2>Documentos importados</h2>
-          <button id="refresh-button" type="button">Atualizar</button>
-        </div>
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Tipo</th>
-                <th>Número</th>
-                <th>Série</th>
-                <th>Emissão</th>
-                <th>Emitente</th>
-                <th>Destinatário</th>
-                <th>Valor</th>
-              </tr>
-            </thead>
-            <tbody id="documents-body"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="details-panel" class="panel" hidden>
-        <div class="section-heading">
-          <h2>Detalhes do documento</h2>
-          <div class="button-row">
-            <button id="delete-cte" class="danger" type="button" hidden>
-              Excluir CTe
-            </button>
-            <button id="close-details" type="button">Fechar</button>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">FX</span>
+          <div>
+            <strong>Fiscal XML</strong>
+            <small>Gestão de documentos</small>
           </div>
         </div>
-        <dl id="details-list"></dl>
-        <h3>Dados estruturados</h3>
-        <pre id="details-json"></pre>
-      </section>
-    </main>
+
+        <nav aria-label="Navegação principal">
+          <button class="nav-button active" type="button" data-view="import">
+            <span class="nav-icon">+</span>
+            Importar documentos
+          </button>
+          <button class="nav-button" type="button" data-view="documents">
+            <span class="nav-icon">≡</span>
+            Documentos importados
+            <span id="document-count" class="nav-count">0</span>
+          </button>
+          <button class="nav-button" type="button" data-view="drive">
+            <span class="nav-icon">D</span>
+            Google Drive
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          Sistema conectado
+        </div>
+      </aside>
+
+      <main>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Fiscal XML</p>
+            <h1 id="page-title">Importar documentos</h1>
+            <p id="page-description">
+              Envie arquivos XML individualmente para processamento.
+            </p>
+          </div>
+          <div class="header-chip">PostgreSQL conectado</div>
+        </header>
+
+        <section id="view-import" class="view active" data-view-panel="import">
+          <div class="content-grid">
+            <section class="panel upload-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="panel-kicker">Upload manual</span>
+                  <h2>Importar arquivo XML</h2>
+                  <p>Selecione o tipo e envie o arquivo para processamento.</p>
+                </div>
+                <span class="panel-icon">↑</span>
+              </div>
+
+              <form id="upload-form">
+                <label>
+                  Tipo de documento
+                  <select id="document-kind" name="kind">
+                    <option value="cte">CTe</option>
+                    <option value="danfe" disabled>DANFE (em breve)</option>
+                    <option value="nfse" disabled>NFS-e (em breve)</option>
+                  </select>
+                </label>
+
+                <label>
+                  Arquivo XML
+                  <input
+                    id="xml-file"
+                    name="file"
+                    type="file"
+                    accept=".xml,text/xml,application/xml"
+                    required
+                  />
+                </label>
+
+                <button class="primary-button" type="submit">
+                  Importar CTe
+                </button>
+              </form>
+              <p id="upload-status" class="status-message" role="status"></p>
+            </section>
+
+          </div>
+        </section>
+
+        <section id="view-drive" class="view" data-view-panel="drive" hidden>
+          <section class="panel drive-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="panel-kicker">Google Drive</span>
+                <h2>Processar pasta</h2>
+                <p>Leia os arquivos existentes da pasta compartilhada.</p>
+              </div>
+              <span class="panel-icon">D</span>
+            </div>
+
+            <div class="drive-state">
+              <span class="drive-state-icon">G</span>
+              <p id="drive-status">Verificando autorização...</p>
+            </div>
+
+            <div class="button-row">
+              <button id="drive-auth" class="secondary-button" type="button">
+                Autorizar conta Gmail
+              </button>
+              <button id="drive-process" type="button" disabled>
+                Processar pasta
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section id="view-documents" class="view" data-view-panel="documents" hidden>
+          <section class="panel documents-panel">
+            <div class="section-heading">
+              <div>
+                <span class="panel-kicker">Base de dados</span>
+                <h2>Documentos importados</h2>
+                <p>Selecione uma linha para consultar os detalhes completos.</p>
+              </div>
+              <button id="refresh-button" class="secondary-button" type="button">
+                Atualizar lista
+              </button>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Número</th>
+                    <th>Série</th>
+                    <th>Emissão</th>
+                    <th>Emitente</th>
+                    <th>Destinatário</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="documents-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="details-panel" class="panel details-panel" hidden>
+            <div class="section-heading">
+              <div>
+                <span class="panel-kicker">Detalhamento</span>
+                <h2>Detalhes do documento</h2>
+              </div>
+              <div class="button-row">
+                <button id="delete-cte" class="danger" type="button" hidden>
+                  Excluir CTe
+                </button>
+                <button id="close-details" class="secondary-button" type="button">
+                  Fechar
+                </button>
+              </div>
+            </div>
+            <dl id="details-list"></dl>
+            <h3>Dados estruturados</h3>
+            <pre id="details-json"></pre>
+          </section>
+        </section>
+      </main>
+    </div>
 
     <script src="/app.js"></script>
   </body>

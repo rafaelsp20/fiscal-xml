@@ -10,6 +10,11 @@ const deleteCteButton = document.querySelector('#delete-cte');
 const driveStatus = document.querySelector('#drive-status');
 const driveAuth = document.querySelector('#drive-auth');
 const driveProcess = document.querySelector('#drive-process');
+const navButtons = document.querySelectorAll('[data-view]');
+const viewPanels = document.querySelectorAll('[data-view-panel]');
+const pageTitle = document.querySelector('#page-title');
+const pageDescription = document.querySelector('#page-description');
+const documentCount = document.querySelector('#document-count');
 let currentDocumentId;
 
 function formatDate(value) {
@@ -34,8 +39,36 @@ function createCell(value) {
   return cell;
 }
 
+function switchView(viewName) {
+  const titles = {
+    import: 'Importar documentos',
+    documents: 'Documentos importados',
+    drive: 'Google Drive',
+  };
+  const descriptions = {
+    import: 'Envie arquivos XML individualmente para processamento.',
+    documents: 'Consulte os documentos armazenados e seus dados extraídos.',
+    drive: 'Autorize sua conta Gmail e processe os arquivos da pasta.',
+  };
+
+  pageTitle.textContent = titles[viewName] ?? titles.import;
+  pageDescription.textContent =
+    descriptions[viewName] ?? descriptions.import;
+
+  navButtons.forEach((button) => {
+    button.classList.toggle('active', button.dataset.view === viewName);
+  });
+
+  viewPanels.forEach((panel) => {
+    const isActive = panel.dataset.viewPanel === viewName;
+    panel.hidden = !isActive;
+    panel.classList.toggle('active', isActive);
+  });
+}
+
 function renderDocuments(documents) {
   documentsBody.replaceChildren();
+  documentCount.textContent = String(documents.length);
 
   if (documents.length === 0) {
     const row = document.createElement('tr');
@@ -204,6 +237,11 @@ deleteCteButton.addEventListener('click', async () => {
 });
 
 refreshButton.addEventListener('click', loadDocuments);
+navButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    switchView(button.dataset.view);
+  });
+});
 driveAuth.addEventListener('click', async () => {
   try {
     const response = await fetch('/api/google-drive/auth-url');
