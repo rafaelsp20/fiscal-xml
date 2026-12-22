@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: fiscal
+      POSTGRES_PASSWORD: fiscal
+      POSTGRES_DB: fiscal
+    ports:
+      - "5432:5432"
+    volumes:
+      - fiscal_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  fiscal_postgres_data:

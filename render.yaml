@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: fiscal-xml
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run migration:run && npm run start:prod
+    envVars:
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: DB_SSL
+        value: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fiscal-postgres
+          property: connectionString
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_DRIVE_FOLDER_ID
+        sync: false
+      - key: GOOGLE_TOKENS_FILE
+        value: /tmp/google-drive-token.json
+
+databases:
+  - name: fiscal-postgres
+    databaseName: fiscal
+    user: fiscal
+    plan: free
